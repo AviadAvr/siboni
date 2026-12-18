@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useEffect, useRef, useState } from 'react';
-import { tinaField } from 'tinacms/dist/react';
 import Logo from './Logo';
 import { services } from '../lib/site';
 
@@ -48,9 +47,7 @@ export default function Header({ site }) {
   return (
     <header className="site-header">
       <div className="container nav">
-        <span data-tina-field={tinaField(site, 'title')}>
-          <Logo name={site.title} />
-        </span>
+        <Logo name={site.title} />
 
         <button
           type="button"

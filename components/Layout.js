@@ -1,11 +1,9 @@
 import Header from './Header';
 import Footer from './Footer';
 import Seo from './Seo';
-import { useDoc } from '../lib/useDoc';
 
-// `site` is the TinaCMS "site" document (see lib/tina.js).
-export default function Layout({ site: siteDoc, title, description, children }) {
-  const site = useDoc(siteDoc, 'site');
+// `site` is the Sanity "siteSettings" document (see lib/queries.js).
+export default function Layout({ site, title, description, children }) {
   return (
     <>
       <a href="#main" className="skip-link">דלגו לתוכן</a>

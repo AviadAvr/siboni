@@ -1,9 +1,8 @@
-"""Generates the temporary branding assets and placeholder images.
+"""Generates the temporary branding assets.
 
 All images are original abstract "watercolour wash" placeholders (no real artwork).
-Replace them through TinaCMS (media library) or by overwriting the files.
+Content images live in Sanity; their placeholders are in studio-siboni/seed/images.
 
-- public/images/placeholders/*.jpg   hero, about, service cards, service pages, gallery
 - public/brand/og-image.jpg          1200x630 social-sharing image
 - public/brand/logo-mark.svg         logo mark (header / footer)
 - public/favicon/                    favicon.svg, favicon.ico, apple-touch-icon.png
@@ -58,25 +57,6 @@ def wash(size, palette, seed, blobs=9):
 def save_jpg(img, path, quality=78):
     path.parent.mkdir(parents=True, exist_ok=True)
     img.save(path, "JPEG", quality=quality, optimize=True, progressive=True)
-
-
-def placeholders():
-    out = PUBLIC / "images" / "placeholders"
-    items = [
-        ("hero", (960, 1200), "mixed"),
-        ("about", (720, 960), "warm"),
-        ("service-courses", (800, 600), "green"),
-        ("service-tattoos", (800, 600), "warm"),
-        ("service-paintings", (800, 600), "mixed"),
-        ("tattoos-banner", (1600, 686), "warm"),
-        ("tattoos-1", (800, 600), "mixed"),
-        ("tattoos-2", (800, 600), "green"),
-        ("courses-banner", (1600, 686), "green"),
-        ("courses-1", (800, 600), "warm"),
-        ("courses-2", (800, 600), "mixed"),
-    ] + [(f"artwork-{i}", (640, 800), ["warm", "green", "mixed"][i % 3]) for i in range(1, 7)]
-    for i, (name, size, pal) in enumerate(items):
-        save_jpg(wash(size, PALETTES[pal], seed=i + 7), out / f"{name}.jpg")
 
 
 def hebrew_font(size):
@@ -137,7 +117,6 @@ def branding():
 
 
 if __name__ == "__main__":
-    placeholders()
     og_image()
     branding()
     print("images written to", PUBLIC)

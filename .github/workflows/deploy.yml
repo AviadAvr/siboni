@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # Lets a Sanity webhook / Function trigger a rebuild after content is published.
+  repository_dispatch:
+    types: [sanity-publish]
 
 permissions:
   contents: read
@@ -27,13 +30,11 @@ jobs:
       - id: pages
         uses: actions/configure-pages@v5
       - run: npm ci
-      # tinacms build -> next build (static export to out/) -> sitemap.xml + robots.txt
+      # next build (static export to out/, content fetched from Sanity) -> sitemap.xml + robots.txt
       - run: npm run build
         env:
           NEXT_PUBLIC_SITE_URL: ${{ steps.pages.outputs.origin }}
           NEXT_PUBLIC_BASE_PATH: ${{ steps.pages.outputs.base_path }}
-          NEXT_PUBLIC_TINA_CLIENT_ID: ${{ secrets.NEXT_PUBLIC_TINA_CLIENT_ID }}
-          TINA_TOKEN: ${{ secrets.TINA_TOKEN }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: out

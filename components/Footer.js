@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import { tinaField } from 'tinacms/dist/react';
 import Logo from './Logo';
 
 export default function Footer({ site }) {
@@ -8,7 +7,7 @@ export default function Footer({ site }) {
       <div className="container site-footer__inner">
         <div>
           <Logo name={site.title} className="logo--footer" />
-          {site.tagline && <p className="site-footer__tag" data-tina-field={tinaField(site, 'tagline')}>{site.tagline}</p>}
+          {site.tagline && <p className="site-footer__tag">{site.tagline}</p>}
         </div>
         <nav aria-label="ניווט תחתון">
           <ul className="site-footer__links">

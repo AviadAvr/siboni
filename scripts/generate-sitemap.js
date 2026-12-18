@@ -1,5 +1,5 @@
 // Writes out/sitemap.xml and out/robots.txt after `next build`.
-// Only the public routes below are listed (no /admin, no 404, no anchors).
+// Only the public routes below are listed (no 404, no anchors).
 const fs = require('fs');
 const path = require('path');
 
@@ -32,6 +32,6 @@ fs.writeFileSync(
 // robots.txt is only honoured at the domain root, so on the project URL it is informational.
 fs.writeFileSync(
   path.join(OUT, 'robots.txt'),
-  `User-agent: *\nAllow: /\nDisallow: ${basePath}/admin/\n\nSitemap: ${siteUrl}${basePath}/sitemap.xml\n`,
+  `User-agent: *\nAllow: /\n\nSitemap: ${siteUrl}${basePath}/sitemap.xml\n`,
 );
 console.log(`sitemap: wrote ${ROUTES.length} URLs to out/sitemap.xml`);

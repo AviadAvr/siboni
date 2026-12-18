@@ -1,5 +1,8 @@
-import ServicePage, { serviceStaticProps } from '../components/ServicePage';
+import ServicePage from '../components/ServicePage';
+import { getServicePageProps } from '../lib/queries';
 
 export default ServicePage;
 
-export const getStaticProps = serviceStaticProps('courses', 'courses.json', { eyebrow: 'לפי דרישה' });
+export async function getStaticProps() {
+  return { props: { ...(await getServicePageProps('coursesPage')), eyebrow: 'לפי דרישה' } };
+}

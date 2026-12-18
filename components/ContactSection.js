@@ -1,4 +1,3 @@
-import { tinaField } from 'tinacms/dist/react';
 import SectionHeading from './SectionHeading';
 
 // Contact section at the bottom of the home page (#contact).
@@ -15,11 +14,11 @@ export default function ContactSection({ section, contact = {} }) {
   return (
     <section id="contact" className="section contact" aria-labelledby="contact-title">
       <div className="container">
-        <SectionHeading eyebrow="נשמח לשמוע מכם" doc={section} id="contact-title" />
+        <SectionHeading eyebrow="נשמח לשמוע מכם" title={section?.title} intro={section?.intro} id="contact-title" />
         {items.length > 0 ? (
           <ul className="contact__list">
             {items.map((item) => (
-              <li key={item.field} className="contact__item" data-tina-field={tinaField(contact, item.field)}>
+              <li key={item.field} className="contact__item">
                 <span className="contact__label">{item.label}</span>
                 <a
                   href={item.href}
@@ -34,7 +33,7 @@ export default function ContactSection({ section, contact = {} }) {
         ) : (
           <p className="muted center">פרטי הקשר יתעדכנו בקרוב.</p>
         )}
-        {contact.area && <p className="contact__area muted center" data-tina-field={tinaField(contact, 'area')}>{contact.area}</p>}
+        {contact.area && <p className="contact__area muted center">{contact.area}</p>}
       </div>
     </section>
   );
