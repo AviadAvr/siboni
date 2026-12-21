@@ -5,6 +5,3 @@ out/
 !.env.example
 .idea/
 __pycache__/
-/dist/
-.vinext/
-.cloudflare/
