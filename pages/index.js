@@ -6,6 +6,7 @@ import ServiceCard from '../components/ServiceCard';
 import ArtworkGrid from '../components/ArtworkGrid';
 import ContactSection from '../components/ContactSection';
 import { getArtworks, getHome, getSite } from '../lib/queries';
+import { REVALIDATE_SECONDS } from '../lib/revalidate';
 import { services } from '../lib/site';
 
 const PREVIEW_COUNT = 3;
@@ -72,5 +73,5 @@ export default function Home({ site, page, artworks }) {
 export async function getStaticProps() {
   const [site, page, artworks] = await Promise.all([getSite(), getHome(), getArtworks()]);
   if (!site || !page) throw new Error('Sanity: missing siteSettings or homePage document');
-  return { props: { site, page, artworks } };
+  return { props: { site, page, artworks }, revalidate: REVALIDATE_SECONDS };
 }

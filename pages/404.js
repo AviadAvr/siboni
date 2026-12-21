@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import Head from 'next/head';
 import { asset } from '../lib/site';
 
-// GitHub Pages serves 404.html for any unknown URL; send the visitor to the home page.
+// Unknown URLs render this page; send the visitor to the home page.
 // A plain link stays visible in case the redirect doesn't run (e.g. JavaScript disabled).
 export default function NotFound() {
   useEffect(() => {

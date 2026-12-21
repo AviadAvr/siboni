@@ -2,6 +2,7 @@ import Layout from '../components/Layout';
 import ArtworkGrid from '../components/ArtworkGrid';
 import ContactCta from '../components/ContactCta';
 import { getArtworks, getGalleryPage, getSite } from '../lib/queries';
+import { REVALIDATE_SECONDS } from '../lib/revalidate';
 
 // Gallery of paintings. Informational only for now: no cart / checkout.
 export default function Gallery({ site, page, artworks }) {
@@ -30,5 +31,5 @@ export default function Gallery({ site, page, artworks }) {
 export async function getStaticProps() {
   const [site, page, artworks] = await Promise.all([getSite(), getGalleryPage(), getArtworks()]);
   if (!site || !page) throw new Error('Sanity: missing siteSettings or galleryPage document');
-  return { props: { site, page, artworks } };
+  return { props: { site, page, artworks }, revalidate: REVALIDATE_SECONDS };
 }

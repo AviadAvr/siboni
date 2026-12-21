@@ -1,11 +1,50 @@
 {
-  "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "siboni",
-  "main": ".open-next/worker.js",
-  "compatibility_date": "2026-12-01",
-  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
-  "assets": {
-    "directory": ".open-next/assets",
-    "binding": "ASSETS"
-  }
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "siboni",
+	"main": ".open-next/worker.js",
+	"compatibility_date": "2026-12-01",
+	"compatibility_flags": [
+		"nodejs_compat",
+		"global_fetch_strictly_public"
+	],
+	"assets": {
+		"directory": ".open-next/assets",
+		"binding": "ASSETS"
+	},
+	// Self reference, needed by res.revalidate (Pages Router) and the revalidation queue.
+	"services": [
+		{
+			"binding": "WORKER_SELF_REFERENCE",
+			"service": "siboni"
+		}
+	],
+	// ISR page cache. Create once with: npx wrangler r2 bucket create siboni-cache
+	"r2_buckets": [
+		{
+			"binding": "NEXT_INC_CACHE_R2_BUCKET",
+			"bucket_name": "siboni-cache"
+		},
+		{
+			"bucket_name": "siboni-temp-cache",
+			"binding": "siboni_temp_cache",
+			"remote": true
+		}
+	],
+	// Queue for time-based revalidation.
+	"durable_objects": {
+		"bindings": [
+			{
+				"name": "NEXT_CACHE_DO_QUEUE",
+				"class_name": "DOQueueHandler"
+			}
+		]
+	},
+	"migrations": [
+		{
+			"tag": "v1",
+			"new_sqlite_classes": [
+				"DOQueueHandler"
+			]
+		}
+	]
 }

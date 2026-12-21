@@ -4,8 +4,8 @@
   "version": "0.1.0",
   "scripts": {
     "dev": "next dev",
-    "build": "next build && node scripts/generate-sitemap.js",
-    "start": "npx serve out",
+    "build": "next build",
+    "start": "next start",
     "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
     "images": "python scripts/make-images.py"
@@ -14,6 +14,7 @@
     "@opennextjs/cloudflare": "^1.21.2",
     "@sanity/client": "^8.18.0",
     "@sanity/image-url": "^2.2.0",
+    "@sanity/webhook": "^4.0.4",
     "groq": "^7.1.0",
     "next": "~15.5.0",
     "react": "^19.0.0",
