@@ -6,9 +6,12 @@
     "dev": "next dev",
     "build": "next build && node scripts/generate-sitemap.js",
     "start": "npx serve out",
+    "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
+    "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
     "images": "python scripts/make-images.py"
   },
   "dependencies": {
+    "@opennextjs/cloudflare": "^1.21.2",
     "@sanity/client": "^8.18.0",
     "@sanity/image-url": "^2.2.0",
     "groq": "^7.1.0",
@@ -18,5 +21,8 @@
   },
   "engines": {
     "node": ">=20"
+  },
+  "devDependencies": {
+    "wrangler": "^4.176.0"
   }
 }
