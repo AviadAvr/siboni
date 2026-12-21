@@ -62,7 +62,7 @@ public/
   favicon/      favicon.svg, favicon.ico, apple-touch-icon.png
   .nojekyll     stops GitHub Pages from ignoring _next/
 ```
- 
+
 Keep `lib/sanity.js` / `lib/queries.js` out of components: they are only imported from `getStaticProps` in `pages/`, which Next.js strips from the browser bundle.
 
 ## Content model (in `studio-siboni/schemaTypes`)
