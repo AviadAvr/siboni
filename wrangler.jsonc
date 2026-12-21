@@ -11,6 +11,11 @@
 		"directory": ".open-next/assets",
 		"binding": "ASSETS"
 	},
+	// TEMPORARY: enables the mock payment route (pages/api/mock-payment.js). While "true", anyone
+	// can mark an artwork as sold; set to "false" (or remove) before the site is public.
+	"vars": {
+		"MOCK_PAYMENTS": "true"
+	},
 	// Self reference, needed by res.revalidate (Pages Router) and the revalidation queue.
 	"services": [
 		{

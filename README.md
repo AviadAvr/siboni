@@ -77,7 +77,7 @@ Keep `lib/sanity.js` / `lib/queries.js` out of components: they are only importe
 Labels in the Studio are English; content values are Hebrew.
 
 - **Singletons** (one document each, fixed ID, can't be created/deleted): `siteSettings` (name, tagline, default description, contact details), `homePage`, `tattoosPage`, `coursesPage`, `galleryPage`.
-- **`artwork`** documents: title, image, description, details, indicative price, "show on the home page", order. The client can add and delete artworks.
+- **`artwork`** documents: title, image, description, details, indicative price, "show on the home page", order, **sale status** (`available` / `sold`, plus a read-only `soldAt`). The client can add and delete artworks, and set a sold artwork back to available.
 - Images use the `imageWithAlt` type (hotspot/crop + required description). The site requests resized, cropped versions from Sanity's CDN with `auto=format`.
 
 ## Design
@@ -115,10 +115,12 @@ See `.env.example`.
 | `NEXT_PUBLIC_SANITY_PROJECT_ID`  | Sanity project (default `5bab8wu4` in `lib/sanityConfig.js`)            | default                                      |
 | `NEXT_PUBLIC_SANITY_DATASET`     | Sanity dataset (default `production`)                                   | default                                      |
 | `SANITY_REVALIDATE_SECRET`       | **Secret.** Verifies the signature of the Sanity webhook                | Worker secret: `npx wrangler secret put SANITY_REVALIDATE_SECRET` |
+| `SANITY_WRITE_TOKEN`             | **Secret.** Sanity token (Editor role) for marking artworks sold         | Worker secret: `npx wrangler secret put SANITY_WRITE_TOKEN` |
+| `MOCK_PAYMENTS`                  | `"true"` enables the temporary mock payment route                      | `vars` in `wrangler.jsonc` |
 
 `NEXT_PUBLIC_*` values are inlined at build time, so set them as **build variables**; secrets are read at runtime, so set them as **Worker secrets** (Workers → siboni → Settings → Variables and Secrets, or `wrangler secret put`). Never put a secret in a `NEXT_PUBLIC_*` variable or in the repo.
 
-The dataset is **public**, so the site reads published content without a token. If the dataset is ever made private, or the site starts writing to Sanity (see "Future webshop"), use a token stored as a Worker secret and used only in server code (`lib/sanity.js`, API routes).
+The dataset is **public**, so the site reads published content without a token. If the dataset is ever made private, or for writes (marking artworks sold, see "Shop"), use a token stored as a Worker secret and used only in server code (`lib/sanity.js`, API routes).
 
 ## Local development
 
@@ -169,21 +171,24 @@ When a document type is added to the site, add it to `PATHS_BY_TYPE` in `lib/rev
 
 `pages/404.js` is shown for every unknown path. It calls `window.location.replace()` to the home page (base path included). The page also shows "הדף לא נמצא" and a "לדף הבית" link, in case JavaScript doesn't run. The redirect is skipped if the current path already is the home page, to avoid a loop.
 
-## Future webshop (not implemented)
+## Shop (mock payments for now)
 
-Planned: small-scale sales of unique artworks. A visitor buys an artwork; after payment the artwork document in Sanity gets a "sold" status and the site greys it out or hides it.
+Clicking an available artwork (gallery and home page preview) opens a details popup (`components/ArtworkDialog.js`) with a "לרכישה" button. Sold artworks are greyed out, not clickable, and show a "נמכר" banner (`ArtworkCard`).
 
-How the current setup prepares for it:
+**Temporary payment step.** Until a payment provider is integrated, "לרכישה" opens a mock screen with two choices:
 
-- **Server runtime:** the site runs on a Worker, so API routes can create checkout sessions, receive payment webhooks and write to Sanity.
-- **No redeploy on change:** after the payment webhook marks an artwork as sold, the same route calls `revalidatePaths(res, pathsForType('artwork'))` from `lib/revalidate.js`, so `/` and `/gallery/` update immediately. The Sanity webhook would also fire on that change, which is harmless.
-- **Data shape:** artworks already have `title`, `description`, `details`, `price`, `image` (`ArtworkGrid` / `ArtworkCard`).
+- **אישור תשלום** → `POST /api/mock-payment/` → `markArtworkSold()` (`lib/purchase.js`) sets `status: "sold"` in Sanity, then `/` and `/gallery/` are regenerated. The visitor's page shows the artwork as sold right away.
+- **דחיית תשלום** → a "payment not completed" message (declined card, abandoned checkout); nothing is sent to the server.
 
-Still to add:
+`/api/mock-payment/` only works while `MOCK_PAYMENTS` is `"true"` (`vars` in `wrangler.jsonc`); otherwise it returns 404. **While it is on, anyone can mark artworks as sold**, so set it to `"false"` before the site is public.
 
-- A `status` field on `artwork` in `studio-siboni` (`available` / `reserved` / `sold`), read in `ARTWORKS_QUERY` and shown by `ArtworkCard`.
-- A payment provider (Grow was considered; Stripe also works on Workers) and API routes for checkout and its webhook.
-- A Sanity **write token** with the Editor role, stored as a Worker secret (e.g. `SANITY_WRITE_TOKEN`) and used only in a separate server-side client.
-- A live availability check at checkout (read the artwork with `useCdn: false`, or use a server-rendered route), since a cached page can be a few seconds old.
+**Writing to Sanity.** `lib/sanityWrite.js` uses `SANITY_WRITE_TOKEN` (Worker secret, Sanity token with the Editor role), server only. `markArtworkSold()` uses `ifRevisionId` in one transaction, so two buyers can't both succeed (the second gets "היצירה כבר נמכרה"). An open draft is patched too, so publishing it later doesn't undo the sale.
 
-Rules for that phase: never treat a browser redirect as proof of payment; mark an artwork sold only from the verified payment webhook; use Sanity's `ifRevisionId` (or a transaction) when reserving/marking sold, so a unique painting can't be sold twice; keep all payment and Sanity write keys in Worker secrets; never store card details.
+**Replacing the mock with a real provider** (Grow was considered; Stripe also works on Workers):
+
+1. A checkout API route that re-reads the artwork (not from the cached page), refuses if it is sold, and creates a payment session / link.
+2. The provider's payment webhook route: verify its signature, then call `markArtworkSold(id)` and `revalidatePaths(res, pathsForType('artwork'))`, the same two calls as `pages/api/mock-payment.js`.
+3. In `ArtworkDialog`, replace the mock payment step with a redirect to the payment page; add a return page that shows the result.
+4. Delete `pages/api/mock-payment.js` and the `MOCK_PAYMENTS` var.
+
+Rules: never treat a browser redirect as proof of payment; mark an artwork sold only from the verified payment webhook; keep payment and Sanity write keys in Worker secrets; never store card details. For orders paid but not yet delivered, consider a `reserved` status during checkout so a painting isn't sold twice while a payment is pending.
